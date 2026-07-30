@@ -5,6 +5,67 @@ import { studionet } from "genlayer-js/chains";
 import { TransactionStatus, type TransactionHash } from "genlayer-js/types";
 import type { Watchlist, Snapshot, Alert, Challenge, Appeal, Profile, AuditRecord, PublicStats } from "./types";
 
+const GENLAYER_READ_RPC = typeof window === 'undefined'
+  ? 'https://studio.genlayer.com/api'
+  : `${window.location.origin}/api/genlayer`;
+const genLayerReadChain = {
+  ...studionet,
+  rpcUrls: {
+    ...studionet.rpcUrls,
+    default: { http: [GENLAYER_READ_RPC] },
+  },
+};
+
+type GenLayerWalletProvider = {
+  request: (request: { method: string; params?: unknown[] | Record<string, unknown> }) => Promise<unknown>;
+};
+
+function requireGenLayerWalletProvider(): GenLayerWalletProvider {
+  const provider = typeof window === 'undefined'
+    ? undefined
+    : (window as unknown as { ethereum?: GenLayerWalletProvider }).ethereum;
+  if (!provider) throw new Error('No injected wallet is available. Connect MetaMask through RainbowKit.');
+  return provider;
+}
+
+async function ensureGenLayerStudionet(provider: GenLayerWalletProvider) {
+  const chainId = '0xf22f';
+  try {
+    await provider.request({ method: 'wallet_switchEthereumChain', params: [{ chainId }] });
+  } catch (error) {
+    const candidate = error as { code?: number; message?: string };
+    if (candidate.code !== 4902 && !/unrecognized chain|unknown chain/i.test(candidate.message || '')) throw error;
+    await provider.request({
+      method: 'wallet_addEthereumChain',
+      params: [{
+        chainId,
+        chainName: 'GenLayer Studionet',
+        nativeCurrency: { name: 'GEN', symbol: 'GEN', decimals: 18 },
+        rpcUrls: ['https://studio.genlayer.com/api'],
+        blockExplorerUrls: ['https://explorer-studio.genlayer.com'],
+      }],
+    });
+    await provider.request({ method: 'wallet_switchEthereumChain', params: [{ chainId }] });
+  }
+}
+
+function withGenLayerStudioFees(provider: GenLayerWalletProvider): GenLayerWalletProvider {
+  return {
+    request: async (request) => {
+      if (request.method !== 'eth_sendTransaction' || !Array.isArray(request.params) || !request.params[0]) {
+        return provider.request(request);
+      }
+      const transaction = { ...(request.params[0] as Record<string, unknown>) };
+      transaction.type = '0x0';
+      transaction.gasPrice = '0x0';
+      if (!transaction.gas) transaction.gas = '0x100000';
+      delete transaction.maxFeePerGas;
+      delete transaction.maxPriorityFeePerGas;
+      return provider.request({ ...request, params: [transaction] });
+    },
+  };
+}
+
 export const CONTRACT = (
   process.env.NEXT_PUBLIC_CONTRACT_ADDRESS ?? "0x17E593B469A82BDA42f1b377ea14851C5D410856"
 ).trim();
@@ -18,7 +79,7 @@ const A = CONTRACT as `0x${string}`;
 
 let _read: ReturnType<typeof createClient> | null = null;
 function rc() {
-  if (!_read) _read = createClient({ chain: studionet, account: createAccount() });
+  if (!_read) _read = createClient({ chain: genLayerReadChain, account: createAccount() });
   return _read;
 }
 
@@ -55,23 +116,58 @@ export const getOpenAppeals = async (limit = 50): Promise<Appeal[]> => parseArr<
 export const getAuditTrail = async (id: string): Promise<AuditRecord[]> => parseArr<AuditRecord>(await call("get_audit_trail", [id]));
 
 /* ── writes (signed by the RainbowKit-connected injected wallet) ── */
-function isBusy(e: unknown): boolean {
-  const m = (e instanceof Error ? e.message : String(e)).toLowerCase();
-  return m.includes("execution slots") || m.includes("server busy") || m.includes("busy");
+function collectErrorMessages(error: unknown): string[] {
+  const seen = new Set<unknown>();
+  const messages: string[] = [];
+  const visit = (value: unknown, depth = 0) => {
+    if (!value || depth > 3 || seen.has(value)) return;
+    if (typeof value === "string") {
+      const clean = value.replace(/^execution reverted:?\s*/i, "").trim();
+      if (clean && !messages.includes(clean)) messages.push(clean);
+      return;
+    }
+    if (typeof value !== "object") return;
+    seen.add(value);
+    const row = value as Record<string, unknown>;
+    for (const key of ["shortMessage", "reason", "details", "message"]) visit(row[key], depth + 1);
+    for (const key of ["cause", "data", "error"]) visit(row[key], depth + 1);
+  };
+  visit(error);
+  return messages;
 }
-export function busyMessage(e: unknown): string {
-  if (isBusy(e)) return "Studionet is busy (all execution slots occupied). Wait a moment and retry.";
-  return e instanceof Error ? e.message : String(e);
+
+export function formatError(error: unknown): string {
+  const messages = collectErrorMessages(error);
+  if (messages.length) return messages.join(" / ").slice(0, 600);
+  try {
+    const json = JSON.stringify(error);
+    if (json && json !== "{}") return json.slice(0, 600);
+  } catch {}
+  return "Transaction failed. Check the wallet activity and retry.";
+}
+
+function isBusy(error: unknown): boolean {
+  const message = formatError(error).toLowerCase();
+  return message.includes("execution slots") || message.includes("server busy") || message.includes("busy");
+}
+export function busyMessage(error: unknown): string {
+  if (isBusy(error)) return "Studionet is busy (all execution slots occupied). Wait a moment and retry.";
+  return formatError(error);
 }
 
 export async function writeMethod(address: `0x${string}`, fn: string, args: unknown[]): Promise<`0x${string}`> {
-  const client = createClient({ chain: studionet, account: address });
-  await client.connect(NETWORK as never);
+  const provider = requireGenLayerWalletProvider();
+  await ensureGenLayerStudionet(provider);
+  const client = createClient({
+    chain: studionet,
+    account: address,
+    provider: withGenLayerStudioFees(provider) as never,
+  });
   const hash = await client.writeContract({ address: A, functionName: fn, args: args as never[], value: 0n });
   return hash as `0x${string}`;
 }
 export async function waitAccepted(address: `0x${string}`, hash: `0x${string}`): Promise<void> {
-  const client = createClient({ chain: studionet, account: address });
+  const client = createClient({ chain: genLayerReadChain, account: createAccount() });
   await client.waitForTransactionReceipt({
     hash: hash as unknown as TransactionHash,
     status: TransactionStatus.ACCEPTED,

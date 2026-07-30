@@ -36,7 +36,7 @@ export default function WorkbenchPage() {
   const snaps = useLoader(() => (wid ? getWatchlistSnapshots(wid) : Promise.resolve([])), [wid]);
   const alerts = useLoader(() => (wid ? getWatchlistAlerts(wid) : Promise.resolve([])), [wid]);
   const audit = useLoader(() => (wid ? getAuditTrail(wid) : Promise.resolve([])), [wid]);
-  const snapshot = (snaps.data ?? []).find((s) => s.snapshotId === selSnap);
+  const snapshot = (snaps.data ?? []).find((s) => s.snapshotId === selSnap) ?? (snaps.data ?? [])[0];
 
   const reloadAll = () => { stats.reload(); watches.reload(); snaps.reload(); alerts.reload(); audit.reload(); };
 
@@ -46,10 +46,11 @@ export default function WorkbenchPage() {
 
   return (
     <div className="flex min-h-[calc(100vh-92px)] flex-col">
+      <h1 className="sr-only">SourcePulse source monitoring workbench</h1>
       {/* watch selector + stats strip */}
       <div className="flex flex-wrap items-center gap-2 border-b border-line px-3 py-2">
         <span className="cmd text-muted">watch:</span>
-        {watches.loading && !watches.data ? <span className="cmd text-muted">loading…</span> :
+        {watches.loading && !watches.data ? <span className="cmd text-muted">loading...</span> :
           list.length === 0 ? <span className="cmd text-muted">none - run :new</span> :
           <select className="field !w-auto !py-1 cmd" value={watch?.watchId ?? ""} onChange={(e) => { setSelWatch(e.target.value); setSelSnap(null); }}>
             {list.map((w) => <option key={w.watchId} value={w.watchId}>#{w.watchId} {w.title}</option>)}
@@ -200,7 +201,7 @@ function CreateForm({ run, busy, onDone }: { run: ReturnType<typeof useTx>["run"
       <ListInput label="watch rules (required)" items={rules} onChange={setRules} placeholder="flag important SDK changes" max={12} />
       <ListInput label="risk rubric (required)" items={rubric} onChange={setRubric} placeholder="integration breakage risk" max={12} />
       <div className="grid grid-cols-2 gap-3"><label className="block"><span className="label">alert threshold</span><input type="number" min={0} max={100} className="field mt-1.5 mono" value={threshold} onChange={(e) => setThreshold(Number(e.target.value))} /></label><label className="block"><span className="label">max snapshots</span><input type="number" min={1} max={200} className="field mt-1.5 mono" value={maxSnaps} onChange={(e) => setMaxSnaps(Number(e.target.value))} /></label></div>
-      <button className="btn btn-primary w-full justify-center" disabled={!valid || busy} onClick={async () => { const h = await run("create watchlist", "create_watchlist", [title.trim(), stype.trim(), src, rules, rubric, threshold, maxSnaps]); if (h) onDone(); }}>{busy ? "submitting…" : "create watchlist"}</button>
+      <button className="btn btn-primary w-full justify-center" disabled={!valid || busy} onClick={async () => { const h = await run("create watchlist", "create_watchlist", [title.trim(), stype.trim(), src, rules, rubric, threshold, maxSnaps]); if (h) onDone(); }}>{busy ? "submitting..." : "create watchlist"}</button>
     </div>
   );
 }
@@ -214,9 +215,9 @@ function SubmitForm({ run, busy, watch, onDone }: { run: ReturnType<typeof useTx
     <div className="space-y-3">
       <div className="cmd text-xs text-muted">target: #{watch.watchId} {watch.title}</div>
       <label className="block"><span className="label">source URL</span><input className="field mt-1.5 mono" value={src} onChange={(e) => setSrc(e.target.value)} placeholder="https://docs.example/page" /></label>
-      <label className="block"><span className="label">snapshot summary</span><textarea className="field mt-1.5 min-h-[80px]" value={summary} onChange={(e) => setSummary(e.target.value)} placeholder="What changed at this source…" /></label>
+      <label className="block"><span className="label">snapshot summary</span><textarea className="field mt-1.5 min-h-[80px]" value={summary} onChange={(e) => setSummary(e.target.value)} placeholder="What changed at this source..." /></label>
       <ListInput label="evidence URLs (required)" items={urls} onChange={setUrls} placeholder="https://docs.example/page" max={6} validate={(v) => (isHttpUrl(v) ? null : "Must be http(s).")} />
-      <button className="btn btn-primary w-full justify-center" disabled={!valid || busy} onClick={async () => { const h = await run("submit snapshot", "submit_snapshot", [watch.watchId, src.trim(), summary.trim(), urls]); if (h) onDone(); }}>{busy ? "submitting…" : "submit snapshot"}</button>
+      <button className="btn btn-primary w-full justify-center" disabled={!valid || busy} onClick={async () => { const h = await run("submit snapshot", "submit_snapshot", [watch.watchId, src.trim(), summary.trim(), urls]); if (h) onDone(); }}>{busy ? "submitting..." : "submit snapshot"}</button>
     </div>
   );
 }
@@ -230,11 +231,11 @@ function PickSnapForm({ run, busy, watch, snaps, label, fn, onDone }: { run: Ret
         <>
           <label className="block"><span className="label">snapshot</span>
             <select className="field mt-1.5 cmd" value={sid} onChange={(e) => setSid(e.target.value)}>
-              <option value="">select…</option>
+              <option value="">select...</option>
               {snaps.map((s) => <option key={s.snapshotId} value={s.snapshotId}>snap#{s.snapshotId} - {s.verdict || s.status} {s.riskScore ? `(r${s.riskScore})` : ""}</option>)}
             </select>
           </label>
-          <button className="btn btn-primary w-full justify-center" disabled={!sid || busy} onClick={async () => { const h = await run(label, fn, [watch.watchId, sid]); if (h) onDone(); }}>{busy ? "submitting…" : label}</button>
+          <button className="btn btn-primary w-full justify-center" disabled={!sid || busy} onClick={async () => { const h = await run(label, fn, [watch.watchId, sid]); if (h) onDone(); }}>{busy ? "submitting..." : label}</button>
         </>}
     </div>
   );
@@ -250,13 +251,13 @@ function DisputeForm({ run, busy, watch, snaps, label, fn, onDone }: { run: Retu
       <div className="cmd text-xs text-muted">target: #{watch.watchId} {watch.title}</div>
       <label className="block"><span className="label">snapshot</span>
         <select className="field mt-1.5 cmd" value={sid} onChange={(e) => setSid(e.target.value)}>
-          <option value="">select…</option>
+          <option value="">select...</option>
           {snaps.map((s) => <option key={s.snapshotId} value={s.snapshotId}>snap#{s.snapshotId} - {s.verdict || s.status}</option>)}
         </select>
       </label>
       <label className="block"><span className="label">reason</span><textarea className="field mt-1.5 min-h-[70px]" value={reason} onChange={(e) => setReason(e.target.value)} placeholder={fn === "challenge_snapshot" ? "Why is this assessment wrong?" : "Why should this be reconsidered?"} /></label>
       <ListInput label="evidence URLs" items={urls} onChange={setUrls} placeholder="https://source.example" max={6} validate={(v) => (isHttpUrl(v) ? null : "Must be http(s).")} />
-      <button className="btn btn-primary w-full justify-center" disabled={!valid || busy} onClick={async () => { const h = await run(label, fn, [watch.watchId, sid, reason.trim(), urls]); if (h) onDone(); }}>{busy ? "submitting…" : label}</button>
+      <button className="btn btn-primary w-full justify-center" disabled={!valid || busy} onClick={async () => { const h = await run(label, fn, [watch.watchId, sid, reason.trim(), urls]); if (h) onDone(); }}>{busy ? "submitting..." : label}</button>
     </div>
   );
 }

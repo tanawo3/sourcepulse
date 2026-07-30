@@ -153,7 +153,7 @@ function SnapshotsTab({
               <div className="cmd font-semibold capitalize">{mode} snap#{s.snapshotId}</div>
               <label className="block"><span className="label">reason</span><textarea className="field mt-1.5 min-h-[70px]" value={reason} onChange={(e) => setReason(e.target.value)} /></label>
               <ListInput label="evidence URLs" items={urls} onChange={setUrls} placeholder="https://source.example" max={6} validate={(v) => (isHttpUrl(v) ? null : "Must be http(s).")} />
-              <div className="flex justify-end gap-2"><button className="btn btn-ghost btn-xs" onClick={() => { setOpenId(null); setMode(null); }}>cancel</button><button className="btn btn-primary btn-xs" disabled={busy || !reason.trim()} onClick={() => submit(s)}>{busy ? "submitting…" : `submit ${mode}`}</button></div>
+              <div className="flex justify-end gap-2"><button className="btn btn-ghost btn-xs" onClick={() => { setOpenId(null); setMode(null); }}>cancel</button><button className="btn btn-primary btn-xs" disabled={busy || !reason.trim()} onClick={() => submit(s)}>{busy ? "submitting..." : `submit ${mode}`}</button></div>
             </div>
           )}
         </div>

@@ -31,7 +31,7 @@ export default function DisputesPage() {
         <p className="mt-1 max-w-2xl text-sm text-muted">Open challenges and appeals are re-adjudicated by the AI monitor against the watch rubric and fresh evidence.</p>
       </div>
 
-      {!connected && <Banner tone="info" title="read-only">Connect a wallet to resolve; anyone can trigger AI resolution.</Banner>}
+      {!connected && <Banner tone="info" title="read-only">Connect the watch-owner wallet to resolve an open filing.</Banner>}
 
       <div className="flex items-center justify-between border-b border-line">
         <div className="flex gap-1">

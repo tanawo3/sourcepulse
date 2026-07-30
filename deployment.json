@@ -8,7 +8,7 @@
   "contractAddress": "0x17E593B469A82BDA42f1b377ea14851C5D410856",
   "deployTxHash": "0xb329699fea8dedfeccf2f34a9abe1e0e36994030c257c353c570fbf2db1cadae",
   "deployTxExplorer": "https://explorer-studio.genlayer.com/tx/0xb329699fea8dedfeccf2f34a9abe1e0e36994030c257c353c570fbf2db1cadae",
-  "contractExplorer": "https://explorer-studio.genlayer.com/contracts/0x17E593B469A82BDA42f1b377ea14851C5D410856",
+  "contractExplorer": "https://explorer-studio.genlayer.com/address/0x17E593B469A82BDA42f1b377ea14851C5D410856",
   "deployer": "0xf9903EED741c3ca9e3591c9d6A527d36bE4B5aC7",
   "deployedAt": "2026-06-22T17:16:41.026Z",
   "statusName": 7,

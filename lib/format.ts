@@ -1,6 +1,6 @@
 export function truncateHex(v: string, lead = 6, tail = 4): string {
   if (!v) return "";
-  return v.length <= lead + tail + 1 ? v : `${v.slice(0, lead)}…${v.slice(-tail)}`;
+  return v.length <= lead + tail + 1 ? v : `${v.slice(0, lead)}...${v.slice(-tail)}`;
 }
 
 export function isHttpUrl(v: string): boolean {

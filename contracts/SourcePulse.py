@@ -155,6 +155,27 @@ class SourcePulse(gl.Contract):
         self.clock = 0
 
     # ── storage helpers ──
+
+    def _require_record_owner(self, record: dict, owner_key: str) -> None:
+        actor = gl.message.sender_address.as_hex.lower()
+        if str(record.get(owner_key, "")).lower() != actor:
+            raise Exception("record_operator_only")
+
+    def _has_open_filings(self, record: dict) -> bool:
+        for challenge_id in record.get("challengeIds", []):
+            try:
+                if json.loads(self.challenges[int(challenge_id)]).get("status") == "open":
+                    return True
+            except Exception:
+                continue
+        for appeal_id in record.get("appealIds", []):
+            try:
+                if json.loads(self.appeals[int(appeal_id)]).get("status") == "open":
+                    return True
+            except Exception:
+                continue
+        return False
+
     def _load_watch(self, wid: str) -> dict:
         try:
             i = int(wid)
@@ -318,6 +339,7 @@ class SourcePulse(gl.Contract):
         self.clock += 1
         actor = gl.message.sender_address.as_hex
         w = self._load_watch(watch_id)
+        self._require_record_owner(w, "owner")
         s = self._load_snapshot(snapshot_id)
         if s["watchId"] != watch_id:
             raise Exception("watch_snapshot_mismatch")
@@ -377,6 +399,7 @@ class SourcePulse(gl.Contract):
         self.clock += 1
         publisher = gl.message.sender_address.as_hex
         w = self._load_watch(watch_id)
+        self._require_record_owner(w, "owner")
         s = self._load_snapshot(snapshot_id)
         if s["watchId"] != watch_id:
             raise Exception("watch_snapshot_mismatch")
@@ -437,6 +460,7 @@ class SourcePulse(gl.Contract):
             raise Exception("invalid_transition")
         s = self._load_snapshot(ch["snapshotId"])
         w = self._load_watch(ch["watchId"])
+        self._require_record_owner(w, "owner")
         title = w["title"]
         prior = s["changeSummary"] if s["changeSummary"] else "No prior assessment summary."
         prior_verdict = s["verdict"] if s["verdict"] else "important"
@@ -476,6 +500,8 @@ class SourcePulse(gl.Contract):
         self.clock += 1
         appellant = gl.message.sender_address.as_hex
         s = self._load_snapshot(snapshot_id)
+        if self._has_open_filings(s):
+            raise Exception("open_filing_blocks_appeal")
         if s["watchId"] != watch_id:
             raise Exception("watch_snapshot_mismatch")
         if s["status"] not in ("routine", "important", "risky", "suspicious", "challenged", "compared"):
@@ -507,6 +533,7 @@ class SourcePulse(gl.Contract):
             raise Exception("invalid_transition")
         s = self._load_snapshot(ap["snapshotId"])
         w = self._load_watch(ap["watchId"])
+        self._require_record_owner(w, "owner")
         title = w["title"]
         prior = s["changeSummary"] if s["changeSummary"] else "No prior assessment summary."
         prior_verdict = s["verdict"] if s["verdict"] else "important"
@@ -545,6 +572,8 @@ class SourcePulse(gl.Contract):
         self.clock += 1
         actor = gl.message.sender_address.as_hex
         w = self._load_watch(watch_id)
+        if self._has_open_filings(w):
+            raise Exception("open_filing_blocks_finalize")
         if w["owner"].lower() != actor.lower():
             raise Exception("unauthorized")
         if w["status"] in ("draft", "resolved", "archived"):

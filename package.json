@@ -6,7 +6,8 @@
     "dev": "next dev -p 5100",
     "build": "next build",
     "start": "next start -p 5100",
-    "lint": "next lint"
+    "lint": "next lint",
+    "prebuild": "node -e \"require('fs').rmSync('.next',{recursive:true,force:true})\""
   },
   "dependencies": {
     "@fortawesome/fontawesome-svg-core": "6.6.0",

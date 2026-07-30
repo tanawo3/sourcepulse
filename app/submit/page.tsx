@@ -53,16 +53,16 @@ export default function SubmitSnapshotPage() {
               watches.error ? <div className="mt-1.5"><Banner tone="danger" title="failed to load" action={<button className="btn btn-ghost btn-xs" onClick={watches.reload}>Retry</button>}>{watches.error}</Banner></div> :
               list.length === 0 ? <div className="mt-1.5"><Empty title="no active watchlists" hint="Create + activate a watchlist first." /></div> :
               <select className="field mt-1.5 cmd" value={wid} onChange={(e) => setWid(e.target.value)}>
-                <option value="">select…</option>
+                <option value="">select...</option>
                 {list.map((w) => <option key={w.watchId} value={w.watchId}>#{w.watchId} - {w.title}</option>)}
               </select>}
           </div>
           <label className="block"><span className="label">source URL</span><input className="field mt-1.5 mono" value={src} onChange={(e) => setSrc(e.target.value)} placeholder="https://docs.example/page" /></label>
-          <label className="block"><span className="label">snapshot summary</span><textarea className="field mt-1.5 min-h-[110px]" value={summary} maxLength={2000} onChange={(e) => setSummary(e.target.value)} placeholder="What changed at this source…" /><span className="mt-1 block text-right text-[11px] text-muted">{summary.length}/2000</span></label>
+          <label className="block"><span className="label">snapshot summary</span><textarea className="field mt-1.5 min-h-[110px]" value={summary} maxLength={2000} onChange={(e) => setSummary(e.target.value)} placeholder="What changed at this source..." /><span className="mt-1 block text-right text-[11px] text-muted">{summary.length}/2000</span></label>
           <ListInput label="evidence URLs (required, max 6)" items={urls} onChange={setUrls} placeholder="https://docs.example/page" max={6} validate={(v) => (isHttpUrl(v) ? null : "Must be http(s).")} />
           <div className="flex items-center justify-between">
             <span className="text-xs text-muted">{valid ? <span className="inline-flex items-center gap-1 text-primary"><FontAwesomeIcon icon={faCircleCheck} className="h-3 w-3" /> ready</span> : "Select a watchlist, set source URL + evidence."}</span>
-            <button type="button" className="btn btn-primary" disabled={!valid || busy} onClick={submit}>{busy ? "submitting…" : "submit snapshot"}</button>
+            <button type="button" className="btn btn-primary" disabled={!valid || busy} onClick={submit}>{busy ? "submitting..." : "submit snapshot"}</button>
           </div>
         </div>
         <div className="space-y-3">
