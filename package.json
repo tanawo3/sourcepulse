@@ -37,7 +37,7 @@
     "typescript": "5.4.5"
   },
   "description": "Source-watch intelligence console for snapshots, alerts, challenges, and GenLayer-backed source review.",
-  "homepage": "https://sourcepulse.vercel.app",
+  "homepage": "https://tanawo3-sourcepulse.vercel.app",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/assmore22/sourcepulse.git"
