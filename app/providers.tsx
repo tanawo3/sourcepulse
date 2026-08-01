@@ -8,6 +8,10 @@ import { WagmiProvider, createConfig, http } from "wagmi";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { studionetChain } from "@/lib/studionet";
 
+const GENLAYER_BROWSER_RPC = typeof window === 'undefined'
+  ? 'https://studio.genlayer.com/api'
+  : `${window.location.origin}/api/genlayer`;
+const GENLAYER_HTTP_OPTIONS = { retryCount: 3, retryDelay: 500, timeout: 30_000 } as const;
 export const WALLETCONNECT_PROJECT_ID = (process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID ?? "").trim();
 const APP_NAME = "SourcePulse";
 
@@ -22,7 +26,7 @@ const connectors = connectorsForWallets([{
 const config = createConfig({
   chains: [studionetChain],
   connectors,
-  transports: { [studionetChain.id]: http(studionetChain.rpcUrls.default.http[0]) },
+  transports: { [studionetChain.id]: http(GENLAYER_BROWSER_RPC, GENLAYER_HTTP_OPTIONS) },
   ssr: true,
 });
 
