@@ -2,7 +2,7 @@
 
 ## Live Links
 
-- App: https://tanawo3-sourcepulse.vercel.app
+- App: https://sourcepulse-monitor.vercel.app
 - Repository: https://github.com/assmore22/sourcepulse
 A GenLayer-powered source-monitoring and change-verification protocol.
 
