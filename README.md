@@ -20,8 +20,8 @@ The project is a source-backed GenLayer workflow, with frontend views designed a
 ## SourcePulse On Studionet
 
 - Network: studionet (61999)
-- Contract: [0x17E593B469A82BDA42f1b377ea14851C5D410856](https://explorer-studio.genlayer.com/address/0x17E593B469A82BDA42f1b377ea14851C5D410856)
-- Deploy tx: [0xb329699f...1cadae](https://explorer-studio.genlayer.com/tx/0xb329699fea8dedfeccf2f34a9abe1e0e36994030c257c353c570fbf2db1cadae)
+- Contract: [0xb79614F839b20b31Ca800b24E94fac70E660E990](https://explorer-studio.genlayer.com/address/0xb79614F839b20b31Ca800b24E94fac70E660E990)
+- Deploy tx: [0xb329699f...1cadae](https://explorer-studio.genlayer.com/tx/0xb98b81d0ba7a64a42ee10c3b1364ef63a618df83551ffdcc36af4b197e044e52)
 - Deployed at: 2026-06-22T17:16:41.026Z
 - Smoke writes recorded: 11
 

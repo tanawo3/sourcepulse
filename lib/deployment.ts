@@ -3,8 +3,8 @@ export const DEPLOYMENT = {
   network: "GenLayer Studionet",
   chainId: 61999,
   deployer: "0xf9903EED741c3ca9e3591c9d6A527d36bE4B5aC7",
-  contractAddress: "0x17E593B469A82BDA42f1b377ea14851C5D410856",
-  deployTxHash: "0xb329699fea8dedfeccf2f34a9abe1e0e36994030c257c353c570fbf2db1cadae",
+  contractAddress: "0xb79614F839b20b31Ca800b24E94fac70E660E990",
+  deployTxHash: "0xb98b81d0ba7a64a42ee10c3b1364ef63a618df83551ffdcc36af4b197e044e52",
   faucetTxHash: "0xd007f7b4c1ede8ece9bb2f110bd672c491e24760746590b8a92c2d83764cc38a",
   smoke: [
     { label: "create_watchlist", hash: "0x7527954430bf52f04de3babec5032ad0adbfb447439be4996973dd009106ef45" },

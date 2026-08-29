@@ -67,7 +67,7 @@ function withGenLayerStudioFees(provider: GenLayerWalletProvider): GenLayerWalle
 }
 
 export const CONTRACT = (
-  process.env.NEXT_PUBLIC_CONTRACT_ADDRESS ?? "0x17E593B469A82BDA42f1b377ea14851C5D410856"
+  process.env.NEXT_PUBLIC_CONTRACT_ADDRESS ?? "0xb79614F839b20b31Ca800b24E94fac70E660E990"
 ).trim();
 export const NETWORK = "studionet";
 
